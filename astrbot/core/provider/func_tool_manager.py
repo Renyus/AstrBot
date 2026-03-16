@@ -606,6 +606,8 @@ class FunctionToolManager:
                 mcp_client=mcp_client,
                 mcp_server_name=name,
             )
+            # 确保 MCP 工具的 handler_module_path 为 None，避免被误认为属于某个插件
+            func_tool.handler_module_path = None
             self.func_list.append(func_tool)
 
         logger.info(f"Connected to MCP server {name}, Tools: {tool_names}")
@@ -792,6 +794,35 @@ class FunctionToolManager:
     def activate_llm_tool(self, name: str, star_map: dict) -> bool:
         func_tool = self.get_func(name)
         if func_tool is not None:
+            # 检查是否是 MCP 工具：检查工具名称是否来自 MCP 服务器
+            is_mcp = False
+            for mcp_name, runtime in self._mcp_server_runtime.items():
+                if runtime and runtime.client and runtime.client.tools:
+                    for tool in runtime.client.tools:
+                        if tool.name == name:
+                            is_mcp = True
+                            break
+                if is_mcp:
+                    break
+
+            if is_mcp:
+                func_tool.active = True
+                inactivated_llm_tools: list = sp.get(
+                    "inactivated_llm_tools",
+                    [],
+                    scope="global",
+                    scope_id="global",
+                )
+                if name in inactivated_llm_tools:
+                    inactivated_llm_tools.remove(name)
+                    sp.put(
+                        "inactivated_llm_tools",
+                        inactivated_llm_tools,
+                        scope="global",
+                        scope_id="global",
+                    )
+                return True
+
             if func_tool.handler_module_path in star_map:
                 if not star_map[func_tool.handler_module_path].activated:
                     raise ValueError(

@@ -558,9 +558,9 @@ class Main(star.Star):
             return
 
         if not websearch_enable:
-            # pop tools
+            # pop tools, but keep MCP tools to avoid removing MCP tools with the same name
             for tool_name in self.TOOLS:
-                tool_set.remove_tool(tool_name)
+                tool_set.remove_tool(tool_name, exclude_mcp=True)
             return
 
         func_tool_mgr = self.context.get_llm_tool_manager()
@@ -571,10 +571,10 @@ class Main(star.Star):
                 tool_set.add_tool(web_search_t)
             if fetch_url_t:
                 tool_set.add_tool(fetch_url_t)
-            tool_set.remove_tool("web_search_tavily")
-            tool_set.remove_tool("tavily_extract_web_page")
-            tool_set.remove_tool("AIsearch")
-            tool_set.remove_tool("web_search_bocha")
+            tool_set.remove_tool("web_search_tavily", exclude_mcp=True)
+            tool_set.remove_tool("tavily_extract_web_page", exclude_mcp=True)
+            tool_set.remove_tool("AIsearch", exclude_mcp=True)
+            tool_set.remove_tool("web_search_bocha", exclude_mcp=True)
         elif provider == "tavily":
             web_search_tavily = func_tool_mgr.get_func("web_search_tavily")
             tavily_extract_web_page = func_tool_mgr.get_func("tavily_extract_web_page")
@@ -582,10 +582,10 @@ class Main(star.Star):
                 tool_set.add_tool(web_search_tavily)
             if tavily_extract_web_page:
                 tool_set.add_tool(tavily_extract_web_page)
-            tool_set.remove_tool("web_search")
-            tool_set.remove_tool("fetch_url")
-            tool_set.remove_tool("AIsearch")
-            tool_set.remove_tool("web_search_bocha")
+            tool_set.remove_tool("web_search", exclude_mcp=True)
+            tool_set.remove_tool("fetch_url", exclude_mcp=True)
+            tool_set.remove_tool("AIsearch", exclude_mcp=True)
+            tool_set.remove_tool("web_search_bocha", exclude_mcp=True)
         elif provider == "baidu_ai_search":
             try:
                 await self.ensure_baidu_ai_search_mcp(event.unified_msg_origin)
@@ -593,19 +593,19 @@ class Main(star.Star):
                 if not aisearch_tool:
                     raise ValueError("Cannot get Baidu AI Search MCP tool.")
                 tool_set.add_tool(aisearch_tool)
-                tool_set.remove_tool("web_search")
-                tool_set.remove_tool("fetch_url")
-                tool_set.remove_tool("web_search_tavily")
-                tool_set.remove_tool("tavily_extract_web_page")
-                tool_set.remove_tool("web_search_bocha")
+                tool_set.remove_tool("web_search", exclude_mcp=True)
+                tool_set.remove_tool("fetch_url", exclude_mcp=True)
+                tool_set.remove_tool("web_search_tavily", exclude_mcp=True)
+                tool_set.remove_tool("tavily_extract_web_page", exclude_mcp=True)
+                tool_set.remove_tool("web_search_bocha", exclude_mcp=True)
             except Exception as e:
                 logger.error(f"Cannot Initialize Baidu AI Search MCP Server: {e}")
         elif provider == "bocha":
             web_search_bocha = func_tool_mgr.get_func("web_search_bocha")
             if web_search_bocha:
                 tool_set.add_tool(web_search_bocha)
-            tool_set.remove_tool("web_search")
-            tool_set.remove_tool("fetch_url")
-            tool_set.remove_tool("AIsearch")
-            tool_set.remove_tool("web_search_tavily")
-            tool_set.remove_tool("tavily_extract_web_page")
+            tool_set.remove_tool("web_search", exclude_mcp=True)
+            tool_set.remove_tool("fetch_url", exclude_mcp=True)
+            tool_set.remove_tool("AIsearch", exclude_mcp=True)
+            tool_set.remove_tool("web_search_tavily", exclude_mcp=True)
+            tool_set.remove_tool("tavily_extract_web_page", exclude_mcp=True)

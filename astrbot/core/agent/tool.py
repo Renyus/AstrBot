@@ -97,9 +97,19 @@ class ToolSet:
                 return
         self.tools.append(tool)
 
-    def remove_tool(self, name: str) -> None:
-        """Remove a tool by its name."""
-        self.tools = [tool for tool in self.tools if tool.name != name]
+    def remove_tool(self, name: str, exclude_mcp: bool = False) -> None:
+        """Remove a tool by its name.
+        
+        Args:
+            name: The name of the tool to remove.
+            exclude_mcp: If True, exclude MCP tools from removal (useful to avoid removing MCP tools with the same name as built-in tools).
+        """
+        if exclude_mcp:
+            # Import here to avoid circular import
+            from astrbot.core.agent.mcp_client import MCPTool
+            self.tools = [tool for tool in self.tools if tool.name != name or isinstance(tool, MCPTool)]
+        else:
+            self.tools = [tool for tool in self.tools if tool.name != name]
 
     def get_tool(self, name: str) -> FunctionTool | None:
         """Get a tool by its name."""
